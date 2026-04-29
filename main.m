@@ -9,8 +9,6 @@
 %   编码模式：
 %   1) 无编码模式（直接 QPSK）
 %   2) 有编码模式（卷积编码 -> 块交织 -> QPSK -> 解调 -> 解交织 -> Viterbi）
-%
-%   额外优化：
 %   - 当选择双选择性信道时，自动比较低/中/高三种多普勒场景
 %   - 图标题中标注实际最大多普勒频移（Hz）
 %   - AFDM 参数 c1 按文献公式动态设置
@@ -20,7 +18,7 @@ clear; clc; close all;
 rng(2026);
 
 fprintf('====================================================\n');
-fprintf('   OFDM / AFDM 在双选择性信道下 BER 仿真平台\n');
+fprintf('   OFDM / AFDM 理想 CSI 仿真平台\n');
 fprintf('====================================================\n');
 
 %% ========== 1. 交互式菜单：场景选择 ==========
@@ -123,7 +121,7 @@ if scenarioChoice ~= 3
     grid on;
     xlabel('SNR / dB');
     ylabel('BER');
-    legend('OFDM + LMMSE', 'AFDM + LMMSE', 'Location', 'southwest');
+    legend('OFDM + (理想CSI)LMMSE', 'AFDM + (理想CSI)LMMSE', 'Location', 'southwest');
     title(sprintf('%s | %s', scenarioName, codingName));
     ylim([1e-5 1]);
 
@@ -134,7 +132,7 @@ else
     % 这里用“实际最大多普勒频移”来组织图标题，单位 Hz
     % 你可以按论文需要自行修改这三个值
     deltaF = 15e3;  % 子载波间隔（Hz），用于将实际 Doppler 转为归一化 Doppler
-    fDmaxList = [100, 400, 1000];     % 低 / 中 / 高 实际最大多普勒（Hz）
+    fDmaxList = [100, 300, 600];     % 低 / 中 / 高 实际最大多普勒（Hz）
     dopplerLabels = {'低多普勒', '中多普勒', '高多普勒'};
 
     % 多普勒路径相对系数：确保最大路径达到最大多普勒
@@ -185,7 +183,7 @@ else
         xlabel('SNR / dB');
         ylabel('BER');
         title(sprintf('%s | f_{D,max} = %.0f Hz', dopplerLabels{sc}, fDmaxHz));
-        legend('OFDM + LMMSE', 'AFDM + LMMSE', 'Location', 'southwest');
+        legend('OFDM +(理想CSI） LMMSE', 'AFDM + (理想CSI）LMMSE', 'Location', 'southwest');
         ylim([1e-5 1]);
 
         % 辅助标注：显示动态 c1
